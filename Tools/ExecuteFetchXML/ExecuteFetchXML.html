@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self';" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FetchXML Tester</title>
+    <link rel="stylesheet" href="ExecuteFetchXMLStyle.css" />
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <button id="back-btn" class="secondary">&larr; Back</button>
+            <h2>FetchXML Tester</h2>
+        </div>
+        <section class="input-section">
+            <label for="fetch" class="label">FetchXML Query</label>
+            <textarea id="fetch" placeholder="Write your FetchXML here..."></textarea>
+            <button id="executeBtn">Execute FetchXML</button>
+        </section>
+
+        <div id="loader-overlay">
+            <div id="loader"></div>
+            <p>Executing FetchXML...</p>
+        </div>
+
+        <section id="result-section" class="result-section">
+            <div class="result-header">
+                <h3 id="resultTitle">Results</h3>
+                <button id="exportBtn">Export to Excel</button>
+            </div>
+            <div class="table-container">
+                <table id="resultTable">
+                    <thead>
+                        <tr id="resultHeader"></tr>
+                    </thead>
+                    <tbody id="resultBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <script src="./ExecuteFetchXML.js"></script>
+</body>
+
+</html>

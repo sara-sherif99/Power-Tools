@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Connections</title>
+  <link rel="stylesheet" href="ConnectionStyle.css" />
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <button id="back-btn" class="secondary">&larr; Back</button>
+      <h2>Connections</h2>
+    </div>
+
+    <div id="connection-list"></div>
+
+    <button id="add-connection-btn">+ Add Connection</button>
+
+    <div id="new-connection-form" class="hidden">
+      <div class="inputs">
+        <input type="text" id="connectiondid" style="display: none" />
+        <input type="text" id="displayname" placeholder="Display Name" />
+        <input type="text" id="url" placeholder="Environment URL" />
+        <input type="text" id="username" placeholder="Username" />
+        <input type="password" id="password" placeholder="Password" />
+      </div>
+      <div class="form-actions">
+        <button id="save-connection-btn">Save</button>
+        <button id="cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./Connection.js"></script>
+</body>
+
+</html>

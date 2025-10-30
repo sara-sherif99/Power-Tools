@@ -1,0 +1,27 @@
+{
+  "name": "power-tools",
+  "version": "1.0.0",
+  "description": "Power Tools for Dynamics 365 and Power Platform Development",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron-forge start",
+    "test": "test",
+    "package": "electron-forge package",
+    "make": "electron-forge make"
+  },
+  "author": "Power Tools",
+  "license": "ISC",
+  "devDependencies": {
+    "@electron-forge/cli": "^6.4.2",
+    "@electron-forge/core": "^6.0.4",
+    "@electron-forge/maker-deb": "^6.4.2",
+    "@electron-forge/maker-rpm": "^6.4.2",
+    "@electron-forge/maker-squirrel": "^6.4.2",
+    "@electron-forge/maker-zip": "^6.4.2",
+    "electron": "^39.0.0"
+  },
+  "dependencies": {
+    "electron-squirrel-startup": "^1.0.1",
+    "xlsx": "^0.18.5"
+  }
+}
