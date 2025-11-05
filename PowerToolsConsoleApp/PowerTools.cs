@@ -1,7 +1,11 @@
-﻿using Microsoft.Xrm.Sdk;
+﻿using Microsoft.Crm.Sdk.Messages;
+using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Client;
+using Microsoft.Xrm.Tooling.Connector;
 using PowerToolsConsoleApp.Tools;
 using System;
+using System.Net.PeerToPeer;
+using System.Security.Policy;
 using System.ServiceModel.Description;
 using System.Web.Script.Serialization;
 
@@ -16,10 +20,15 @@ namespace PowerToolsConsoleApp
                 string connection = args[0];
                 string toolName = args[1];
 
-                IOrganizationService organizationService = ConnectToCRM(connection);
+                OrganizationServiceProxy organizationServiceProxy = ConnectToCRM(connection);
+                IOrganizationService organizationService = (IOrganizationService)organizationServiceProxy;
 
                 switch (toolName)
                 {
+                    case "TryToConnect":
+                        Console.Out.WriteLine(TryToConnect(organizationServiceProxy));
+                        break;
+
                     case "ExecuteFetchXML":
                         Console.Out.WriteLine(ExecuteFetchXML.RunFetchXMLQuery(organizationService, args[2]));
                         break;
@@ -32,8 +41,34 @@ namespace PowerToolsConsoleApp
             }
             
         }
+        private static string TryToConnect(OrganizationServiceProxy organizationServiceProxy)
+        {
+            try
+            {
+                using (organizationServiceProxy)
+                {
+                    organizationServiceProxy.EnableProxyTypes();
 
-        private static IOrganizationService ConnectToCRM(string connection)
+                    var userId = ((WhoAmIResponse)organizationServiceProxy.Execute(new Microsoft.Crm.Sdk.Messages.WhoAmIRequest())).UserId;
+
+                    if (userId != Guid.Empty)
+                    {
+                        return @"{""success"":true,""message"":""Connected Succesfully!""}";
+                    }
+                    else
+                    {
+                        Console.Out.WriteLine();
+                        return @"{""success"":false,""message"":""Failed To Connect""}";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                 return $@"{{""success"":false,""message"":""{ex.Message}""}}";
+            }
+
+        }
+        private static OrganizationServiceProxy ConnectToCRM(string connection)
         {
             try
             {
@@ -47,8 +82,7 @@ namespace PowerToolsConsoleApp
                 Uri oUri = new Uri(conn.url + "/XRMServices/2011/Organization.svc");
 
                 OrganizationServiceProxy serviceProxy = new OrganizationServiceProxy(oUri, null, clientcredentials, null);
-                var service = (IOrganizationService)serviceProxy;
-                return service;
+                return serviceProxy;
             }
             catch (Exception ex)
             {

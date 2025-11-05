@@ -6,34 +6,38 @@ const exportBtn = document.getElementById('exportBtn');
 let fetchResult;
 
 document.getElementById("back-btn").addEventListener('click', () => {
-    window.location.href = '../../index.html';
+  window.location.href = '../../index.html';
 });
 
 executeBtn.addEventListener('click', async () => {
-    const fetchXml = document.getElementById('fetch').value.trim();
-    if (!fetchXml) {
-        alert('Please enter a FetchXML query.');
-        return;
-    }
+  const fetchXml = document.getElementById('fetch').value.trim();
+  if (!fetchXml) {
+    alert('Please enter a FetchXML query.');
+    return;
+  }
 
-    loaderOverlay.style.display = 'flex';
-    try {
-        const res = await window.api.executeFetchXML(fetchXml);
-        if (res.success) {
-            if (res.result != null && res.result != "") {
-                fetchResult = JSON.parse(res.result)?.Entities;
-            }
-            displayResults(fetchResult);
-        } else {
-            alert('Error: ' + res.message);
+  loaderOverlay.style.display = 'flex';
+  try {
+    const res = await window.api.executeFetchXML(fetchXml);
+    if (res.success) {
+      if (res.result != null && res.result != "") {
+        try {
+          fetchResult = JSON.parse(res.result)?.Entities;
+        } catch (err) {
+          throw res.result;
         }
+      }
+      displayResults(fetchResult);
+    } else {
+      alert('Error: ' + res.message);
     }
-    catch (err) {
-        console.error('Error executing fetch:', err);
-        alert('Error: ' + err);
-    } finally {
-        loaderOverlay.style.display = 'none';
-    }
+  }
+  catch (err) {
+    console.error('Error executing fetch:', err);
+    alert('Error: ' + err);
+  } finally {
+    loaderOverlay.style.display = 'none';
+  }
 });
 
 exportBtn.addEventListener('click', async () => {
@@ -56,7 +60,7 @@ exportBtn.addEventListener('click', async () => {
   });
 
   const res = await window.api.exportToExcel(formatted);
-  if(res)
+  if (res)
     showToaster(`File saved successfully: ${res}`, true);
   else
     showToaster(`Failed to export Excel`, false);
@@ -65,58 +69,58 @@ exportBtn.addEventListener('click', async () => {
 
 //#region Helper Functions
 function displayResults(results) {
-    const headerRow = document.getElementById('resultHeader');
-    const body = document.getElementById('resultBody');
-    headerRow.innerHTML = '';
-    body.innerHTML = '';
+  const headerRow = document.getElementById('resultHeader');
+  const body = document.getElementById('resultBody');
+  headerRow.innerHTML = '';
+  body.innerHTML = '';
 
-    if (!results || results.length === 0) {
-        body.innerHTML = 'No results found';
-        return;
-    }
-    
-    resultsection.style.display = 'block';
-    exportBtn.style.display = 'inline-block';
+  if (!results || results.length === 0) {
+    body.innerHTML = 'No results found';
+    return;
+  }
 
-    const keys = results[0].Attributes.map(item => item.Key);
+  resultsection.style.display = 'block';
+  exportBtn.style.display = 'inline-block';
+
+  const keys = results[0].Attributes.map(item => item.Key);
+  keys.forEach(key => {
+    const th = document.createElement('th');
+    th.textContent = key;
+    headerRow.appendChild(th);
+  });
+
+  results.forEach(row => {
+    const tr = document.createElement('tr');
     keys.forEach(key => {
-        const th = document.createElement('th');
-        th.textContent = key;
-        headerRow.appendChild(th);
+      const td = document.createElement('td');
+      td.textContent = getFormattedValue(row.Attributes.find(i => i.Key === key));
+      tr.appendChild(td);
     });
-
-    results.forEach(row => {
-        const tr = document.createElement('tr');
-        keys.forEach(key => {
-            const td = document.createElement('td');
-            td.textContent = getFormattedValue(row.Attributes.find(i => i.Key === key));
-            tr.appendChild(td);
-        });
-        body.appendChild(tr);
-    });
-    const resultTitle = document.getElementById('resultTitle');
-    resultTitle.innerText = `Results ${results.length}`;
+    body.appendChild(tr);
+  });
+  const resultTitle = document.getElementById('resultTitle');
+  resultTitle.innerText = `Results ${results.length}`;
 }
 
 function getFormattedValue(item) {
-    const value = item?.Value;
+  const value = item?.Value;
 
-    if (value == null)
-        return '';
+  if (value == null)
+    return '';
 
-    if (typeof value === 'object' && value !== null) {
-        return value.Value ?? JSON.stringify(value);
+  if (typeof value === 'object' && value !== null) {
+    return value.Value ?? JSON.stringify(value);
+  }
+
+  if (typeof value === 'string' && value.startsWith('/Date(')) {
+    const match = /\/Date\((\d+)\)\//.exec(value);
+    if (match) {
+      const date = new Date(parseInt(match[1], 10));
+      return date.toLocaleString();
     }
+  }
 
-    if (typeof value === 'string' && value.startsWith('/Date(')) {
-        const match = /\/Date\((\d+)\)\//.exec(value);
-        if (match) {
-            const date = new Date(parseInt(match[1], 10));
-            return date.toLocaleString();
-        }
-    }
-
-    return value ?? '';
+  return value ?? '';
 }
 
 function showToaster(message, success) {
@@ -126,7 +130,7 @@ function showToaster(message, success) {
     position: 'fixed',
     bottom: '20px',
     right: '20px',
-    backgroundColor: success?'#4fc484ff':'#d96767ff',
+    backgroundColor: success ? '#4fc484ff' : '#d96767ff',
     color: 'white',
     padding: '10px 16px',
     borderRadius: '8px',
