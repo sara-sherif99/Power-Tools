@@ -137,3 +137,34 @@ button:active {
 #add-connection-btn {
   background-color: #28a745;
 }
+
+#loader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.8);
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  display: none;
+}
+
+#loader {
+  border: 6px solid #e3e8ee;
+  border-top: 6px solid #28a745;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 10px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+#loader-overlay p {
+  font-size: 1rem;
+  color: #333;
+}

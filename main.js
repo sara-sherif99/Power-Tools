@@ -41,6 +41,11 @@ function runConsoleApp(argsArray) {
     });
 }
 
+async function testSelectedConnection(connection) {
+    const result = await runConsoleApp([JSON.stringify(connection), "TryToConnect"]);
+    return JSON.parse(result);
+}
+
 //#region Connection
 let connections = loadConnections();
 
@@ -55,16 +60,22 @@ ipcMain.handle("add-connection", (event, conn) => {
     saveConnections(connections);
 });
 
-ipcMain.handle("select-connection", (event, conn) => {
-    const index = connections.findIndex(c => c.id === conn.id);
-    if (index !== -1) {
-        const prevSelected = getSelectedConnection(connections);
-        if (prevSelected) {
-            delete prevSelected.selectConnection;
-            connections[connections.findIndex(c => c.id === prevSelected.id)] = prevSelected;
+ipcMain.handle("select-connection", async (event, conn) => {
+    var testConnectionResult = await testSelectedConnection(conn);
+    if (testConnectionResult.success) {
+        const index = connections.findIndex(c => c.id === conn.id);
+        if (index !== -1) {
+            const prevSelected = getSelectedConnection(connections);
+            if (prevSelected) {
+                delete prevSelected.selectConnection;
+                connections[connections.findIndex(c => c.id === prevSelected.id)] = prevSelected;
+            }
+            connections[index] = { ...conn, selectConnection: true };
+            saveConnections(connections);
         }
-        connections[index] = { ...conn, selectConnection: true };
-        saveConnections(connections);
+        return testConnectionResult;
+    } else {
+        return testConnectionResult;
     }
 });
 
@@ -85,11 +96,18 @@ ipcMain.handle("remove-connection", (event, conn) => {
 //#region ExecuteFetchXML
 ipcMain.handle('executeFetchXML', async (event, [fetch]) => {
     try {
-        const result = await runConsoleApp([JSON.stringify(getSelectedConnection(connections)), "ExecuteFetchXML", fetch]);
-        return { success: true, result };
+        var connection = getSelectedConnection(connections);
+        if (connection) {
+            const result = await runConsoleApp([JSON.stringify(connection), "ExecuteFetchXML", fetch]);
+            return { success: true, result };
+        }
+        else {
+            throw ("Select a Connection first.")
+        }
+
     } catch (err) {
         console.error('Error running console app:', err);
-        return { success: false, message: err.message };
+        return { success: false, message: err };
     }
 });
 ipcMain.handle('export-to-excel', async (event, data) => {

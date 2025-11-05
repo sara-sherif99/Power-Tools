@@ -87,7 +87,6 @@ h2 {
   position: fixed;
   inset: 0;
   background: rgba(255, 255, 255, 0.8);
-  display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -177,16 +176,4 @@ h2 {
 
 #resultTable tr:nth-child(even) {
   background-color: #fafafa
-}
-
-#loader-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(255, 255, 255, 0.8);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-  display: none;
 }

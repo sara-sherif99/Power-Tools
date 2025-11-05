@@ -8,8 +8,10 @@ const displaynameEl = document.getElementById("displayname");
 const urlEl = document.getElementById("url");
 const usernameEl = document.getElementById("username");
 const passwordEl = document.getElementById("password");
+const loaderOverlay = document.getElementById('loader-overlay');
 
-var editedConnectionid;
+var editedConnection;
+var passwordChanged;
 
 async function renderConnections() {
     var connections = await window.api.getConnections();
@@ -68,15 +70,24 @@ cancelBtn.addEventListener("click", () => {
 });
 
 saveBtn.addEventListener("click", async () => {
-    if (editedConnectionid) {
-
-        await window.api.editConnection(
-            {
-                id: editedConnectionid.id,
-                ...getConnectionFromInputs(),
-                ...(editedConnectionid.selectConnection ? { selectConnection: editedConnectionid.selectConnection } : {})
-            });
-        editedConnectionid = null;
+    if (editedConnection) {
+        editedConnection = {
+            id: editedConnection.id,
+            ...getConnectionFromInputs(),
+            password: passwordChanged ? passwordEl.value : editedConnection.password,
+            ...(editedConnection.selectConnection ? { selectConnection: editedConnection.selectConnection } : {})
+        };
+        if (editedConnection.selectConnection == true) {
+            loaderOverlay.style.display = 'flex';
+            var testConnection = await window.api.selectConnection(editedConnection);
+            loaderOverlay.style.display = 'none';
+            showToaster(testConnection.message, testConnection.success);
+            if (testConnection.success == false) {
+                delete editedConnection.selectConnection;
+            }
+        }
+        await window.api.editConnection(editedConnection);
+        editedConnection = null;
     }
     else {
         const id = Date.now().toString();
@@ -89,12 +100,18 @@ saveBtn.addEventListener("click", async () => {
     urlEl.value = null;
     usernameEl.value = null;
     passwordEl.value = null;
+    passwordChanged = false;
 });
+
+passwordEl.addEventListener('input', () => passwordChanged = true);
 
 async function selectConnection(id) {
     var connection = await getConnectionById(id);
     if (connection) {
-        await window.api.selectConnection(connection);
+        loaderOverlay.style.display = 'flex';
+        var testConnection = await window.api.selectConnection(connection);
+        loaderOverlay.style.display = 'none';
+        showToaster(testConnection.message, testConnection.success)
         renderConnections();
     }
 }
@@ -112,7 +129,7 @@ async function editConnection(id) {
         document.getElementById("password").value = "**";
     }
 
-    editedConnectionid = connection;
+    editedConnection = connection;
 }
 
 async function removeConnection(id) {
@@ -140,5 +157,29 @@ function getConnectionFromInputs() {
 async function getConnectionById(id) {
     var connections = await window.api.getConnections();
     return connections.find(c => c.id === id);
+}
+
+function showToaster(message, success) {
+    const toast = document.createElement('div');
+    toast.textContent = message;
+    Object.assign(toast.style, {
+        position: 'fixed',
+        bottom: '20px',
+        right: '20px',
+        backgroundColor: success ? '#4fc484ff' : '#d96767ff',
+        color: 'white',
+        padding: '10px 16px',
+        borderRadius: '8px',
+        boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+        zIndex: 9999,
+        transition: 'opacity 0.5s ease',
+        opacity: '1',
+    });
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 500);
+    }, 3000);
 }
 //#endregion
